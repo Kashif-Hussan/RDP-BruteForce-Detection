@@ -17,7 +17,7 @@ This project demonstrates an end-to-end Security Operations Center (SOC) lab env
 **Data Pipeline:**
 
 ```text
-Windows 11(Security, System & Sysmon Event Logs)
+Windows 10(Security, System & Sysmon Event Logs)
         │
         │  Splunk Universal Forwarder
         │  (Log Collection & Forwarding)
@@ -32,11 +32,11 @@ Splunk Index: `windows_logs`
 
 ## Attack Simulation
 
-An RDP brute-force attack was simulated using Hydra from Kali Linux against the Windows Server (192.168.56.10), targeting the Administrator account. A custom password list containing 16 candidate passwords, including the correct password, was used to validate the attack scenario.
+An RDP brute-force attack was simulated using Hydra from Kali Linux against the Windows 10 (192.168.56.104), targeting the Administrator account. A custom password list containing 16 candidate passwords, including the correct password, was used to validate the attack scenario.
 **Execution Command:**
 
 ```bash
-hydra -l windows -P passwdlst.txt rdp://192.168.56.10 -t 4 -V
+hydra -l windows -P passwdlst.txt rdp://192.168.56.104 -t 4 -V
 ```
 
 **Result:** The simulation generated **15 failed login attempts**, followed by **1 successful authentication**, demonstrating a typical RDP brute-force pattern leading to account compromise.
@@ -58,7 +58,7 @@ index=windows_logs sourcetype="WinEventLog:Security" EventCode=4625
 
 **2. Successful Logon Following Failed Attempts (Event ID: 4624)**
 
-Identifies successful authentication events for the `Administrator` account.
+Identifies successful authentication events for the `windows` account.
 
 ```spl
 index=windows_logs sourcetype="WinEventLog:Security" EventCode=4624 Account_Name=Administrator
@@ -102,7 +102,7 @@ The simulated attack scenario maps to the following MITRE ATT&CK techniques:
 
 ## Key Findings & Investigation Notes
 
-- **Source IP Analysis:** The failed RDP logon events (Event ID `4625`) recorded the source IP address as `192.168.56.101`, corresponding to the Kali Linux machine used during the attack simulation. This helped identify the source of the authentication attempts within the isolated lab network.
+- **Source IP Analysis:** The failed RDP logon events (Event ID `4625`) recorded the source IP address as `192.168.56.102`, corresponding to the Kali Linux machine used during the attack simulation. This helped identify the source of the authentication attempts within the isolated lab network.
 
 - **Brute-Force Activity:** Multiple failed login attempts (Event ID `4625`) against the `Administrator` account, followed by a successful login (Event ID `4624`), confirmed the simulated brute-force attack and subsequent account compromise.
 
